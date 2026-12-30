@@ -49,7 +49,6 @@ button.go{box-shadow:3px 3px 0 #14325c;border:2px solid #14325c}
 #zoom{position:fixed;inset:0;z-index:20;background:#000e;overflow:auto;display:flex;padding:60px 8px 8px}#zoom[hidden]{display:none}
 #zoom img{margin:auto;max-width:100%;max-height:100%}#zoom img.besar{max-width:none;max-height:none;width:220%}
 #zoom button{position:fixed;top:10px;right:10px;width:auto;margin:0;padding:8px 14px;background:#fff;color:#142033}
-/* pas di layar HP */
 html,body{max-width:100%;overflow-x:hidden}
 input,select{font-size:16px!important;min-width:0;max-width:100%}
 input[type=file]{padding:8px;font-size:16px}
@@ -69,14 +68,32 @@ header img{max-width:60%;object-fit:contain}
 <div id="zoom" hidden onclick="if(event.target.tagName!=='IMG')this.hidden=true"><button onclick="$('#zoom').hidden=true">✕ Tutup</button><img alt="Foto diperbesar" onclick="this.classList.toggle('besar')"></div>
 <script>
 let T, gudang, busy = false, view = '', seq = 0;
-const cache = {}, Q = {}, SRC = {}, gone = new Set();
+const cache = {}, Q = {}, SRC = {}, PDF = {}, gone = new Set();
 const $ = s => document.querySelector(s), $$ = (s,e=document) => [...e.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const show = h => { view = ''; $('#app').innerHTML = h; scrollTo(0,0); };
 const say = (m, stay) => { const e = $('#msg'); e.textContent = m; e.style.display = m ? 'block' : 'none'; clearTimeout(say.t); if (!stay) say.t = setTimeout(() => e.style.display='none', 4000); };
 const API = 'https://script.google.com/macros/s/AKfycbzs_P82AK-dL48IqrkyG3ldPVE5ZvznZ9XyOW32uRmt4Iezu20aExnAWNnYYe28veRkqw/exec';
 const run = async (fn, ...args) => {
-  const o = await (await fetch(API, {method: 'POST', body: JSON.stringify({fn, args})})).json();
+  let res;
+  try {
+    res = await fetch(API, {
+      method: 'POST',
+      redirect: 'follow',
+      cache: 'no-store',
+      body: JSON.stringify({fn, args})
+    });
+  } catch (err) {
+    throw new Error('Gagal terhubung ke server (cek akses Web App "Anyone", deployment terbaru, atau blokir jaringan/ekstensi)');
+  }
+  const raw = await res.text();
+  let o;
+  try {
+    o = JSON.parse(raw);
+  } catch (err) {
+    throw new Error(`Respons server bukan JSON (HTTP ${res.status}). Cek izin akses Apps Script Web App.`);
+  }
+  if (!res.ok && !o.err) throw new Error(`HTTP ${res.status}`);
   if (o.err) { if (/Sesi habis/.test(o.err)) keluar(); throw new Error(o.err); }
   return o.ok;
 };
@@ -130,10 +147,9 @@ const angka = v => /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(v) ? Number(v.replace
 const status = d => d.status ? ['Start', 'Process', 'Finish'][d.status-1] + ' ' + d.aktivitas : 'Belum mulai';
 let tgl = '', tab = 'aktif', editing = null;
 let semuaShift = false;
-// nomor urut shift (07:01 / 15:01 / 23:01 WIB), berbeda tiap hari
 const urut = ms => Math.floor((ms / 60000 - 421) / 480);
 const urutData = d => { const m = String(d.waktu[0] || d.dibuat).match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/); return m ? urut(Date.UTC(m[3], m[2]-1, m[1], m[4], m[5])) : 0; };
-const sekarang = () => Date.now() + 7 * 36e5; // WIB
+const sekarang = () => Date.now() + 7 * 36e5;
 function render() {
   const t = tgl.split('-').reverse().join('/');
   const kini = urut(sekarang()), namaShift = shift(new Date(sekarang()).toISOString().slice(11,16));
@@ -178,7 +194,6 @@ function viewForm(d) {
     });
   });
 }
-// pilihan isian dari data sebelumnya (terbaru di atas)
 function saran() {
   const semua = Object.values(cache).flat(), grades = semua.flatMap(d => d.grades);
   const isi = F.map(f => [f[0], semua.map(d => d[f[0]])]);
@@ -192,6 +207,7 @@ const hapusData = () => task(async () => {
   await run('cancelData', T, cur.id);
   cache[gudang] = cache[gudang].filter(x => x.id !== cur.id);
   delete Q[cur.id];
+  delete PDF[cur.id];
   home();
 });
 function step(n) { $('#s1').hidden = n !== 1; $('#s2').hidden = n !== 2; scrollTo(0,0); }
@@ -215,7 +231,10 @@ function addLot(g) {
 const saveForm = () => task(async () => {
   const d = {gudang};
   [...F.map(f => f[0]), 'trip','jenis','aktivitas'].forEach(k => d[k] = $('#'+k).value.trim());
-  d.grades = $$('.g').map(g => ({grade: $('.gn') && g.querySelector('.gn').value.trim(), lots: $$('.lot',g).map(l => ({lot: l.children[0].value.trim(), kg: angka(l.children[1].value.trim())}))}));
+  d.grades = $$('.g').map(g => ({
+    grade: g.querySelector('.gn').value.trim(),
+    lots: $$('.lot',g).map(l => ({lot: l.children[0].value.trim(), kg: angka(l.children[1].value.trim())}))
+  }));
   if (F.some(f => !d[f[0]]) || d.grades.some(g => !g.grade || g.lots.some(l => !l.lot || !(l.kg>0)))) throw new Error('Lengkapi semua data. Format Kg: 10.000 atau 8,5');
   if (editing) {
     upsert(await run('updateData', T, editing.id, d));
@@ -225,7 +244,6 @@ const saveForm = () => task(async () => {
   upsert(await run('createData', T, d)); tgl = ''; tab = 'aktif'; home();
 });
 
-// [label, wajib]
 const STEP = [
   [['Kondisi truck',1],['Nopol truck',1],['Nomor container',0],['Produk, grade dan lot',1]],
   [['Proses pemuatan',1]],
@@ -254,7 +272,6 @@ const shrink = f => new Promise((ok, no) => {
   im.onerror = () => no(new Error('Foto tidak bisa dibaca'));
   im.src = URL.createObjectURL(f);
 });
-// gabungan foto tersimpan di server dan yang sedang/baru diupload
 function list(d, label) {
   const q = (Q[d.id] || []).filter(p => p.s === d.status && p.l === label);
   const old = d.foto.filter(f => f.s === d.status && f.l === label && !gone.has(f.id) && !q.some(p => p.id === f.id));
@@ -324,18 +341,19 @@ const hapus = id => task(async () => {
 const saveStep = () => task(async () => {
   const d = cur, s = d.status;
   if ((Q[d.id] || []).some(p => p.s === s && !p.id)) throw new Error('Masih ada foto yang belum terupload');
+  const kurang = STEP[s].filter(([label, wajib]) => wajib && list(d, label).length === 0).map(([label]) => label);
+  if (kurang.length) throw new Error('Foto wajib belum lengkap: ' + kurang.join(', '));
   const isi = STEP[s].map(x => x[0] + ': ' + list(d, x[0]).length + ' foto').join('\n');
   if (!confirm('Review ' + ['Start','Process','Final'][s] + '\n\n' + isi + '\n\nSimpan? Tahap tidak bisa diubah lagi.')) return;
   upsert(await run('saveStage', T, d.id, s));
   (Q[d.id] || []).forEach(p => SRC[p.id] = p.src);
   delete Q[d.id];
-  if (view === 'item:' + d.id) openData(d.id); // tetap di halaman ini, tahap berikutnya
+  if (view === 'item:' + d.id) openData(d.id);
   if (s === 2) {
     say('Membuat PDF di belakang layar…');
     siapkanPdf(d.id).then(() => say('PDF siap diunduh.')).catch(e => say(e.message));
   }
 });
-const PDF = {}; // PDF yang sudah disiapkan
 function unduh(p) {
   const a = document.createElement('a');
   a.href = p.url; a.download = p.name;
@@ -345,7 +363,6 @@ const tunggu = {};
 function siapkanPdf(id) {
   return tunggu[id] || (tunggu[id] = run('getPdf', T, id).then(r => {
     PDF[id] = {name: r.name, url: URL.createObjectURL(new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], {type: 'application/pdf'}))};
-    const d = Object.values(cache).flat().find(x => x.id === id);
     thumbs();
     return PDF[id];
   }).finally(() => delete tunggu[id]));
