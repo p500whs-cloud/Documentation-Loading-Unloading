@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="id"><head><base target="_top"><meta charset="utf-8">
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.4 Barlow,system-ui,sans-serif;background:#eef2f7;color:#142033}
+main{max-width:520px;margin:auto;padding:14px 14px 40px}
+header{background:#fff;border-bottom:4px solid #e31e26;padding:10px;text-align:center}header img{height:46px}
+h2{margin:12px 0;font-size:20px;color:#1f5aa6}h3{margin:20px 0 8px;font-size:16px}
+label{display:block;font-weight:600;font-size:14px;margin-top:10px}
+input,select{width:100%;padding:12px;font:inherit;border:1px solid #b9c5d6;border-radius:8px;background:#fff}
+button{width:100%;padding:14px;margin-top:10px;font:inherit;font-weight:600;border:0;border-radius:8px;background:#1f5aa6;color:#fff}
+button.alt{background:#fff;color:#1f5aa6;border:1px solid #1f5aa6}button.go{background:#e31e26}button:disabled{opacity:.5}
+.item{display:flex;justify-content:space-between;gap:10px;text-align:left;background:#fff;color:#142033;border:1px solid #cfd8e6;border-left:6px solid #1f5aa6}
+.item.done{border-left-color:#3b9b45}.item small{display:block;font-weight:400}.trip{white-space:nowrap;align-self:center;color:#e31e26}
+.box{background:#fff;border:1px solid #cfd8e6;border-radius:8px;padding:10px;margin-top:10px}
+.lot{display:flex;gap:6px;margin-top:6px}.lot input{min-width:0}.lot button{width:48px;flex:none;margin:0;padding:0;background:#fff;border:1px solid #e31e26;color:#e31e26}
+button.alt.del{color:#e31e26;border-color:#e31e26}
+.steps{display:flex;gap:4px}.steps span{flex:1;text-align:center;border-bottom:6px solid #cfd8e6;font-weight:600}.steps .on{border-color:#e31e26}.steps .ok{border-color:#3b9b45}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px}.thumbs figure{margin:8px 0 0;width:96px;font-size:12px;text-align:center}.thumbs img{width:96px;height:96px;object-fit:cover;border-radius:6px}.thumbs button{padding:6px;margin-top:4px;font-size:12px}
+#msg{position:fixed;left:12px;right:12px;bottom:12px;background:#142033;color:#fff;padding:12px;border-radius:8px;display:none;z-index:9}
+body{background:#f0f4fa}
+header{position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #1f5aa622}
+h2{font-size:22px;border-left:5px solid #e31e26;padding-left:10px}
+input,select{border-radius:12px}input:focus,select:focus{outline:3px solid #1f5aa655;border-color:#1f5aa6}
+button{border-radius:12px}button:active{transform:scale(.98)}
+.box,.item{border-radius:14px;box-shadow:0 3px 10px #1f5aa618}
+.card{background:#fff;border-radius:18px;padding:6px 18px 18px;margin-top:20px;box-shadow:0 8px 24px #1f5aa622}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid button{min-height:76px;margin:0;border-top:5px solid #1f5aa6}
+input[type=file]{border:2px dashed #9db4d6;background:#f6f9fe;color:transparent;margin-top:6px}
+input[type=file]::file-selector-button{width:100%;padding:12px;border:0;border-radius:8px;background:#1f5aa6;color:#fff;font:inherit;font-weight:600}
+.steps span{padding-bottom:6px}
+.st{display:inline-block;font-style:normal;font-size:12px;font-weight:600;padding:3px 10px;border-radius:20px;background:#e8eef7;color:#1f5aa6;margin-top:4px}
+.st.s1{background:#fff1d6;color:#8a5300}.st.s2{background:#dceaff;color:#174a8c}.st.s3{background:#dff3e0;color:#226b2b}
+.info{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.info small{display:block;color:#66758c}.info b{overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px;border-bottom:1px solid #dde4ef;text-align:left;overflow-wrap:anywhere}th{background:#e8eef7}th:last-child,td:last-child{text-align:right}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}#who{font-size:13px;font-weight:600;color:#1f5aa6;text-align:right;overflow-wrap:anywhere}
+#who button{width:auto;margin:2px 0 0;padding:4px 10px;font-size:12px;background:#fff;color:#e31e26;border:1px solid #e31e26}
+.tabs{display:flex;gap:8px;margin-top:8px}
+.judul{display:flex;align-items:center;justify-content:space-between;gap:10px}.judul button{width:auto;flex:none;margin:0;padding:8px 14px}
+details{margin-top:56px;text-align:center}summary{color:#66758c;font-size:13px;padding:8px;cursor:pointer}
+.steps span[role=button]{cursor:pointer;color:#1f5aa6}.steps small{display:block;font-weight:400;color:#66758c}
+body{background:#f3f7fd radial-gradient(#c9d8ee 1.2px,transparent 1.2px) 0 0/22px 22px}
+.doodle{display:block;width:100%;height:auto;margin:8px 0}
+h2{border:0;padding:6px 14px;background:#fff;border:2px solid #14325c;border-radius:14px 10px 16px 8px;box-shadow:4px 4px 0 #ffc400}
+.card{border:2px solid #14325c;box-shadow:6px 6px 0 #14325c22}.card h2,.judul h2{margin-right:4px}
+.box,.item,.grid button{border:2px solid #14325c;box-shadow:3px 3px 0 #14325c26}
+.item{border-left:8px solid #1f5aa6}.item.done{border-left-color:#3b9b45}.grid button{border-top:8px solid #ffc400;color:#14325c}
+button.go{box-shadow:3px 3px 0 #14325c;border:2px solid #14325c}
+.thumbs img{cursor:zoom-in}
+#zoom{position:fixed;inset:0;z-index:20;background:#000e;overflow:auto;display:flex;padding:60px 8px 8px}#zoom[hidden]{display:none}
+#zoom img{margin:auto;max-width:100%;max-height:100%}#zoom img.besar{max-width:none;max-height:none;width:220%}
+#zoom button{position:fixed;top:10px;right:10px;width:auto;margin:0;padding:8px 14px;background:#fff;color:#142033}
+/* pas di layar HP */
+html,body{max-width:100%;overflow-x:hidden}
+input,select{font-size:16px!important;min-width:0;max-width:100%}
+input[type=file]{padding:8px;font-size:16px}
+main,label,.box,.card,.item,header{min-width:0;max-width:100%;overflow-wrap:anywhere}
+main{width:100%}
+.item span{flex:1;min-width:0}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid button{overflow-wrap:anywhere}
+.tabs button,.steps span{min-width:0}
+.info{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lot input{flex:1 1 0;width:0}
+#msg{overflow-wrap:anywhere;max-height:40vh;overflow-y:auto}
+header img{max-width:60%;object-fit:contain}
+</style></head><body>
+<header><img src="data:image/png;base64,<?= logo ?>" alt="SCG Barito Logistics"><div id="who"></div></header>
+<main id="app"></main><div id="msg" role="status"></div>
+<div id="zoom" hidden onclick="if(event.target.tagName!=='IMG')this.hidden=true"><button onclick="$('#zoom').hidden=true">✕ Tutup</button><img alt="Foto diperbesar" onclick="this.classList.toggle('besar')"></div>
+<script>
+let T, gudang, busy = false, view = '', seq = 0;
+const cache = {}, Q = {}, SRC = {}, gone = new Set();
+const $ = s => document.querySelector(s), $$ = (s,e=document) => [...e.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const show = h => { view = ''; $('#app').innerHTML = h; scrollTo(0,0); };
+const say = (m, stay) => { const e = $('#msg'); e.textContent = m; e.style.display = m ? 'block' : 'none'; clearTimeout(say.t); if (!stay) say.t = setTimeout(() => e.style.display='none', 4000); };
+const run = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok)
+  .withFailureHandler(e => { if (/Sesi habis/.test(e.message)) keluar(); no(e); })[fn](...a));
+const simpan = v => { try { v ? localStorage.setItem('sesi', JSON.stringify(v)) : localStorage.removeItem('sesi'); } catch (e) {} };
+function masuk(t, nama) {
+  T = t;
+  $('#who').innerHTML = `👤 ${esc(nama)}<br><button onclick="if(confirm('Keluar dari akun?'))keluar()">Keluar</button>`;
+}
+function keluar() { simpan(); T = null; $('#who').innerHTML = ''; viewLogin(); }
+async function task(f) {
+  if (busy) return; busy = true; say('Memproses, tunggu…', true);
+  try { say(''); say('Memproses, tunggu…', true); await f(); say(''); }
+  catch (e) { say(e.message); }
+  busy = false;
+}
+
+const DOODLE = `<svg class="doodle" viewBox="0 0 360 150" role="img" aria-label="Gudang, pekerja, forklift dan truk" fill="none" stroke="#14325c" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M8 130V62L68 28l62 34v68" fill="#e8eef7"/><path d="M2 66L68 26l68 40"/><path d="M28 130V78h56v52M30 90h52M30 102h52M30 114h52"/>
+<rect x="12" y="112" width="18" height="18" fill="#f4c27a"/><rect x="14" y="96" width="14" height="16" fill="#f4c27a"/>
+<circle cx="111" cy="83" r="8" fill="#ffe0c2"/><path d="M101 80q10-17 20 0z" fill="#ffc400"/><path d="M103 94h16l3 20h-22z" fill="#ff8a3d"/><path d="M106 114l-3 16M116 114l4 16M118 98l12 6"/><rect x="127" y="98" width="10" height="13" fill="#fff"/>
+<path d="M146 120v-22h12V76h22l6 24v20z" fill="#ffc400"/><path d="M162 80h15l4 18h-19z" fill="#fff"/><path d="M192 66v60h20"/><rect x="194" y="102" width="19" height="19" fill="#f4c27a"/><path d="M194 111h19"/>
+<circle cx="156" cy="122" r="8" fill="#14325c"/><circle cx="180" cy="122" r="8" fill="#14325c"/>
+<rect x="220" y="62" width="88" height="54" rx="4" fill="#fff"/><path d="M220 100h88" stroke="#e31e26" stroke-width="6"/><path d="M312 116V78h22l18 22v16z" fill="#1f5aa6"/><path d="M318 84h13l11 14h-24z" fill="#cfe4ff"/>
+<circle cx="238" cy="120" r="10" fill="#14325c"/><circle cx="262" cy="120" r="10" fill="#14325c"/><circle cx="334" cy="120" r="10" fill="#14325c"/>
+<path d="M2 131q45-3 90 0t90 0t90 0t86 0"/><path d="M160 34q4-12 17-9q9-13 22-1q15-2 14 10zM268 40h24M276 48h30"/></svg>`;
+function viewLogin() {
+  show(DOODLE + '<div class="card"><h2>Masuk checker</h2><label>User<input id="u" autocapitalize="none"></label><label>Password<input id="p" type="password"></label><button onclick="doLogin()">Masuk</button></div>');
+}
+const doLogin = () => task(async () => { const u = await run('login', $('#u').value.trim(), $('#p').value); masuk(u.token, u.nama); simpan({t: u.token, nama: u.nama}); viewGudang(u.gudang); });
+
+function viewGudang(g) {
+  window.G = g;
+  show(DOODLE + '<h2>Pilih gudang muat</h2><div class="grid">' + g.map((x,i) => `<button class="alt" onclick="pick(${i})">${esc(x)}</button>`).join('') + '</div>' +
+    '<label>Gudang lain<input id="ng" placeholder="Nama gudang baru"></label><button onclick="newGudang()">Tambah gudang</button>');
+}
+const newGudang = () => task(async () => { if ($('#ng').value.trim()) viewGudang(await run('addGudang', T, $('#ng').value)); });
+const pick = i => { gudang = G[i]; tgl = ''; semuaShift = false; tab = 'aktif'; home(); };
+const home = () => { render(); refresh(gudang); };
+async function refresh(g) {
+  try { cache[g] = await run('listData', T, g); if (view === 'list:'+g) render(); }
+  catch (e) { say(e.message); }
+}
+function upsert(d) {
+  const a = cache[d.gudang] = cache[d.gudang] || [], i = a.findIndex(x => x.id === d.id);
+  if (i < 0) a.unshift(d); else a[i] = d;
+}
+// Shift dari jam Start: 07:01-15:00 = 2, 15:01-23:00 = 3, 23:01-07:00 = 1
+const shift = w => { const m = String(w).match(/(\d\d):(\d\d)$/); if (!m) return '-'; const t = +m[1]*60 + +m[2]; return t > 420 && t <= 900 ? 'Shift 2' : t > 900 && t <= 1380 ? 'Shift 3' : 'Shift 1'; };
+const kg = v => Number(v).toLocaleString('id-ID');
+const angka = v => /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(v) ? Number(v.replace(/\./g,'').replace(',','.')) : 0;
+const status = d => d.status ? ['Start', 'Process', 'Finish'][d.status-1] + ' ' + d.aktivitas : 'Belum mulai';
+let tgl = '', tab = 'aktif', editing = null;
+let semuaShift = false;
+// nomor urut shift (07:01 / 15:01 / 23:01 WIB), berbeda tiap hari
+const urut = ms => Math.floor((ms / 60000 - 421) / 480);
+const urutData = d => { const m = String(d.waktu[0] || d.dibuat).match(/(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/); return m ? urut(Date.UTC(m[3], m[2]-1, m[1], m[4], m[5])) : 0; };
+const sekarang = () => Date.now() + 7 * 36e5; // WIB
+function render() {
+  const t = tgl.split('-').reverse().join('/');
+  const kini = urut(sekarang()), namaShift = shift(new Date(sekarang()).toISOString().slice(11,16));
+  const data = cache[gudang] && cache[gudang].filter(d => tgl ? d.dibuat.startsWith(t) : semuaShift || urutData(d) === kini);
+  const tertunda = !tgl && !semuaShift ? (cache[gudang] || []).filter(d => d.status < 3 && urutData(d) !== kini).length : 0;
+  const totalKg = kg((data || []).reduce((a,d) => a + Number(d.total), 0));
+  const selesai = (data || []).filter(d => d.status > 2).length;
+  const draft = d => d.status < 3 && (Q[d.id] || d.foto.some(f => f.s === d.status));
+  const item = d => `<button class="item ${d.status>2?'done':''}" onclick="openData('${d.id}')"><span>${esc(d.customer)}<small>${esc(d.truck)} · DO ${esc(d.do)} · ${esc(d.aktivitas)}${draft(d)?' · <b>Draft foto</b>':''}</small><small><em class="st s${d.status}">${esc(status(d))}</em>${d.waktu[0] ? ` <em class="st">${shift(d.waktu[0])}</em>` : ''} <em class="st">👤 ${esc(d.checker)}</em></small></span><b class="trip">TRIP ${esc(d.trip)}</b></button>`;
+  const group = f => !data ? '<p>Memuat…</p>' : data.filter(f).map(item).join('') || '<p>Belum ada data.</p>';
+  const y = view === 'list:'+gudang ? scrollY : 0;
+  show(`<h2>${esc(gudang)}</h2><button class="go" onclick="viewForm()">Input pemuatan baru</button><button class="alt" onclick="viewGudang(G)">Ganti gudang</button><button class="alt" onclick="home()">Muat ulang</button>
+    <div class="box"><label>Lihat tanggal<input type="date" value="${tgl}" onchange="tgl=this.value;render()"></label>
+    ${tgl || semuaShift ? '<button class="alt" onclick="tgl=\'\';semuaShift=false;render()">Shift sekarang</button>' : '<button class="alt" onclick="semuaShift=true;render()">Semua data</button>'}
+    ${tertunda ? `<button class="alt del" onclick="semuaShift=true;tab='aktif';render()">${tertunda} belum selesai dari shift lain, lihat</button>` : ''}
+    <p><b>${tgl ? t : semuaShift ? 'Semua data' : namaShift + ' (sekarang)'}</b>: ${(data || []).length} pemuatan, ${selesai} selesai, ${totalKg} Kg</p></div>
+    <div class="tabs">${[['aktif','Daftar pemuatan'],['riwayat','Riwayat']].map(x => `<button class="${tab===x[0]?'':'alt'}" onclick="tab='${x[0]}';render()">${x[1]}</button>`).join('')}</div>
+    ${group(d => tab === 'riwayat' ? d.status>2 : d.status<3)}${DOODLE}`);
+  view = 'list:'+gudang; scrollTo(0,y);
+}
+
+const F = [['customer','Customer'],['do','Nomor DO'],['sm','Nomor SM'],['truck','Nomor truck'],['driver','Nama driver']];
+const sel = (id,l,o) => `<label>${l}<select id="${id}">${o.map(x => `<option>${x}</option>`).join('')}</select></label>`;
+function viewForm(d) {
+  editing = d || null;
+  show(`<h2>${d ? 'Edit data' : 'Data pemuatan'}</h2><div id="s1">${F.map(f => `<label>${f[1]}<input id="${f[0]}" list="dl-${f[0]}" autocomplete="off"></label>`).join('')}
+    ${sel('trip','Trip',[1,2,3,4])}${sel('jenis','Jenis pemuatan',['Customer','STO'])}${sel('aktivitas','Aktivitas',['Loading','Unloading'])}
+    <button onclick="step(2)">Lanjut</button><button class="alt" onclick="batalForm()">Batal</button></div>
+    <div id="s2" hidden><h3>Grade dan lot</h3><div id="grades"></div><button class="alt" onclick="addGrade()">Tambah grade</button>
+    <button class="go" onclick="saveForm()">${d ? 'Simpan perubahan' : 'Selesai'}</button><button class="alt" onclick="step(1)">Kembali</button></div>`);
+  saran();
+  if (!d) return addGrade();
+  [...F.map(f => f[0]), 'trip','jenis','aktivitas'].forEach(k => $('#'+k).value = d[k]);
+  d.grades.forEach(g => {
+    addGrade();
+    const box = $$('.g').pop();
+    box.querySelector('.gn').value = g.grade;
+    g.lots.forEach((l,i) => {
+      if (i) addLot(box);
+      const row = $$('.lot', box).pop();
+      row.children[0].value = l.lot; row.children[1].value = kg(l.kg);
+    });
+  });
+}
+// pilihan isian dari data sebelumnya (terbaru di atas)
+function saran() {
+  const semua = Object.values(cache).flat(), grades = semua.flatMap(d => d.grades);
+  const isi = F.map(f => [f[0], semua.map(d => d[f[0]])]);
+  isi.push(['grade', grades.map(g => g.grade)], ['lot', grades.flatMap(g => g.lots.map(l => l.lot))]);
+  $('#app').insertAdjacentHTML('beforeend', isi.map(([k, v]) => `<datalist id="dl-${k}">${[...new Set(v)].slice(0, 100).map(x => `<option value="${esc(x)}"></option>`).join('')}</datalist>`).join(''));
+}
+const batalForm = () => editing ? openData(editing.id) : home();
+const editData = () => viewForm(cur);
+const hapusData = () => task(async () => {
+  if (!confirm('Batalkan/hapus pemuatan ' + cur.customer + ' - ' + cur.truck + '?')) return;
+  await run('cancelData', T, cur.id);
+  cache[gudang] = cache[gudang].filter(x => x.id !== cur.id);
+  delete Q[cur.id];
+  home();
+});
+function step(n) { $('#s1').hidden = n !== 1; $('#s2').hidden = n !== 2; scrollTo(0,0); }
+function delLot(b) {
+  const row = b.parentNode;
+  if (row.parentNode.children.length < 2) return say('Minimal 1 lot per grade');
+  row.remove();
+}
+function delGrade(b) {
+  if ($$('.g').length < 2) return say('Minimal 1 grade');
+  if (confirm('Hapus grade ini beserta lotnya?')) b.parentNode.remove();
+}
+function addGrade() {
+  const d = document.createElement('div'); d.className = 'box g';
+  d.innerHTML = '<input class="gn" list="dl-grade" autocomplete="off" placeholder="Grade"><div></div><button class="alt" onclick="addLot(this.parentNode)">Tambah lot</button><button class="alt del" onclick="delGrade(this)">Hapus grade</button>';
+  $('#grades').append(d); addLot(d);
+}
+function addLot(g) {
+  g.children[1].insertAdjacentHTML('beforeend', '<div class="lot"><input class="ln" list="dl-lot" autocomplete="off" placeholder="Lot/Batch"><input class="kg" inputmode="decimal" placeholder="Kg, cth 10.000"><button class="del" aria-label="Hapus lot" onclick="delLot(this)">✕</button></div>');
+}
+const saveForm = () => task(async () => {
+  const d = {gudang};
+  [...F.map(f => f[0]), 'trip','jenis','aktivitas'].forEach(k => d[k] = $('#'+k).value.trim());
+  d.grades = $$('.g').map(g => ({grade: $('.gn') && g.querySelector('.gn').value.trim(), lots: $$('.lot',g).map(l => ({lot: l.children[0].value.trim(), kg: angka(l.children[1].value.trim())}))}));
+  if (F.some(f => !d[f[0]]) || d.grades.some(g => !g.grade || g.lots.some(l => !l.lot || !(l.kg>0)))) throw new Error('Lengkapi semua data. Format Kg: 10.000 atau 8,5');
+  if (editing) {
+    upsert(await run('updateData', T, editing.id, d));
+    delete PDF[editing.id];
+    return openData(editing.id);
+  }
+  upsert(await run('createData', T, d)); tgl = ''; tab = 'aktif'; home();
+});
+
+// [label, wajib]
+const STEP = [
+  [['Kondisi truck',1],['Nopol truck',1],['Nomor container',0],['Produk, grade dan lot',1]],
+  [['Proses pemuatan',1]],
+  [['Foto akhir',1],['Dokumen SM',1],['Loading Instruction',1],['Dokumen lainnya',0]]
+];
+let cur;
+function openData(id) {
+  cur = cache[gudang].find(x => x.id === id);
+  const s = cur.status, names = ['Start '+cur.aktivitas, 'Process', 'Final Process'];
+  const info = [['No truck',cur.truck], ['Driver',cur.driver], ['No DO',cur.do], ['No SM',cur.sm], ['Trip',cur.trip], ['Jenis',cur.jenis], ['Gudang',cur.gudang], ['Shift',shift(cur.waktu[0])], ['Checker',cur.checker]];
+  let h = `<div class="judul"><h2>${esc(cur.customer)}</h2><button class="alt" onclick="editData()">✎ Edit</button></div><div class="box"><em class="st s${s}">${esc(status(cur))}</em>
+    <div class="info">${info.map(x => `<div><small>${x[0]}</small><b>${esc(x[1])}</b></div>`).join('')}</div>
+    <table><tr><th>Grade</th><th>Lot/Batch</th><th>Kg</th></tr>${cur.grades.map(g => g.lots.map(l => `<tr><td>${esc(g.grade)}</td><td>${esc(l.lot)}</td><td>${kg(l.kg)}</td></tr>`).join('')).join('')}
+    <tr><th colspan="2">Total</th><th>${kg(cur.total)}</th></tr></table></div>
+    <p class="steps">${['Start','Process','Final'].map((n,i) => `<span class="${i<s?'ok':i==s?'on':''}" ${i<s ? `role="button" tabindex="0" onclick="review(${i})"` : ''}>${n}${i<s ? ` ▾<small>${esc(cur.waktu[i].slice(-5))}</small>` : ''}</span>`).join('')}</p>
+    ${[0,1,2].map(i => i<s ? `<div id="r${i}" class="box" hidden></div>` : '').join('')}`;
+  if (s < 3) h += STEP[s].map((x,i) => `<div class="box"><label>${x[0]}<input type="file" accept="image/*" multiple onchange="addPhoto(this,${i})"></label><div class="thumbs" id="t${i}"></div></div>`).join('') +
+    `<button class="go" onclick="saveStep()">Simpan ${names[s]}</button>`;
+  else h += '<button class="go" onclick="pdf()">Download PDF</button>';
+  show(h + '<button class="alt" onclick="home()">Kembali ke daftar</button><details><summary>Opsi lainnya</summary><button class="alt del" onclick="hapusData()">Batalkan / hapus data ini</button></details>');
+  view = 'item:'+id; opened.clear(); thumbs();
+}
+const shrink = f => new Promise((ok, no) => {
+  const im = new Image();
+  im.onload = () => { const k = Math.min(1, 1024/Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = im.width*k; c.height = im.height*k; c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(im.src); ok(c.toDataURL('image/jpeg', .65)); };
+  im.onerror = () => no(new Error('Foto tidak bisa dibaca'));
+  im.src = URL.createObjectURL(f);
+});
+// gabungan foto tersimpan di server dan yang sedang/baru diupload
+function list(d, label) {
+  const q = (Q[d.id] || []).filter(p => p.s === d.status && p.l === label);
+  const old = d.foto.filter(f => f.s === d.status && f.l === label && !gone.has(f.id) && !q.some(p => p.id === f.id));
+  return old.concat(q);
+}
+const opened = new Set();
+function review(i) { const buka = !opened.has(i); opened.clear(); if (buka) opened.add(i); thumbs(); }
+function drawReview() {
+  [0,1,2].forEach(i => {
+    const box = $('#r'+i);
+    if (!box) return;
+    box.hidden = !opened.has(i);
+    if (box.hidden) return;
+    if (cur.foto.some(f => f.x)) return box.innerHTML = 'Foto lebih dari 30 hari sudah diarsipkan.<button onclick="pdf()">Lihat di PDF</button>';
+    box.innerHTML = `<small>${['Start','Process','Final'][i]} · ${esc(cur.waktu[i])}</small><br>` + STEP[i].map(x => {
+      const pics = cur.foto.filter(f => f.s === i && f.l === x[0] && !gone.has(f.id)).map(f => {
+        if (!SRC[f.id]) load(cur.id, f.id);
+        return `<figure>${SRC[f.id] ? `<img src="${SRC[f.id]}" alt="${x[0]}">` : '<i>Memuat…</i>'}</figure>`;
+      }).join('');
+      return `<b>${x[0]}</b><div class="thumbs">${pics || 'Tidak ada foto'}</div>`;
+    }).join('');
+  });
+}
+function thumbs() {
+  if (!cur || view !== 'item:'+cur.id) return;
+  drawReview();
+  if (cur.status > 2) return;
+  STEP[cur.status].forEach((x,i) => {
+    $('#t'+i).innerHTML = list(cur, x[0]).map(p => {
+      const src = p.src || SRC[p.id];
+      if (!src) load(cur.id, p.id);
+      const state = p.err ? `<button onclick="retry(${p.k})">Gagal, coba lagi</button>` : p.id ? `Tersimpan <button onclick="hapus('${p.id}')">Hapus</button>` : 'Mengupload…';
+      return `<figure>${src ? `<img src="${src}" alt="">` : '<i>Memuat…</i>'}<figcaption>${state}</figcaption></figure>`;
+    }).join('');
+  });
+}
+async function load(id, fileId) {
+  if (fileId in SRC) return;
+  SRC[fileId] = '';
+  try { SRC[fileId] = await run('getFoto', T, id, fileId); thumbs(); }
+  catch (e) { say(e.message); }
+}
+async function addPhoto(el, i) {
+  const d = cur, s = d.status, label = STEP[s][i][0], files = [...el.files];
+  el.value = '';
+  for (const f of files) {
+    try {
+      const p = {k: ++seq, d: d.id, s, l: label, src: await shrink(f)};
+      (Q[d.id] = Q[d.id] || []).push(p);
+      upload(p);
+    } catch (e) { say(e.message); }
+  }
+}
+async function upload(p) {
+  p.err = false; thumbs();
+  try { p.id = await run('addFoto', T, p.d, p.s, p.l, p.src); }
+  catch (e) { p.err = true; say('Upload gagal: ' + e.message); }
+  thumbs();
+}
+const retry = k => upload(Object.values(Q).flat().find(p => p.k === k));
+const hapus = id => task(async () => {
+  await run('delFoto', T, cur.id, id);
+  gone.add(id);
+  if (Q[cur.id]) Q[cur.id] = Q[cur.id].filter(p => p.id !== id);
+  thumbs();
+});
+const saveStep = () => task(async () => {
+  const d = cur, s = d.status;
+  if ((Q[d.id] || []).some(p => p.s === s && !p.id)) throw new Error('Masih ada foto yang belum terupload');
+  const isi = STEP[s].map(x => x[0] + ': ' + list(d, x[0]).length + ' foto').join('\n');
+  if (!confirm('Review ' + ['Start','Process','Final'][s] + '\n\n' + isi + '\n\nSimpan? Tahap tidak bisa diubah lagi.')) return;
+  upsert(await run('saveStage', T, d.id, s));
+  (Q[d.id] || []).forEach(p => SRC[p.id] = p.src);
+  delete Q[d.id];
+  if (view === 'item:' + d.id) openData(d.id); // tetap di halaman ini, tahap berikutnya
+  if (s === 2) {
+    say('Membuat PDF di belakang layar…');
+    siapkanPdf(d.id).then(() => say('PDF siap diunduh.')).catch(e => say(e.message));
+  }
+});
+const PDF = {}; // PDF yang sudah disiapkan
+function unduh(p) {
+  const a = document.createElement('a');
+  a.href = p.url; a.download = p.name;
+  document.body.append(a); a.click(); a.remove();
+}
+const tunggu = {};
+function siapkanPdf(id) {
+  return tunggu[id] || (tunggu[id] = run('getPdf', T, id).then(r => {
+    PDF[id] = {name: r.name, url: URL.createObjectURL(new Blob([Uint8Array.from(atob(r.data), c => c.charCodeAt(0))], {type: 'application/pdf'}))};
+    const d = Object.values(cache).flat().find(x => x.id === id);
+    thumbs();
+    return PDF[id];
+  }).finally(() => delete tunggu[id]));
+}
+function pdf() {
+  const id = cur.id;
+  if (PDF[id]) return unduh(PDF[id]);
+  task(async () => unduh(await siapkanPdf(id)));
+}
+addEventListener('click', e => {
+  if (!e.target.matches('.thumbs img')) return;
+  const z = $('#zoom'), img = z.querySelector('img');
+  img.src = e.target.src; img.classList.remove('besar'); z.hidden = false; z.scrollTo(0, 0);
+});
+addEventListener('beforeunload', e => { if (Object.values(Q).flat().some(p => !p.id)) e.preventDefault(); });
+(function mulai() {
+  let s;
+  try { s = JSON.parse(localStorage.getItem('sesi')); } catch (e) {}
+  if (!s) return viewLogin();
+  masuk(s.t, s.nama);
+  show('<p>Memuat…</p><button class="alt" onclick="keluar()">Login ulang</button>');
+  task(async () => viewGudang(await run('getGudang', T)));
+})();
+</script></body></html>
