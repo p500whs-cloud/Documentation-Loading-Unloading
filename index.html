@@ -99,13 +99,13 @@ const run = async (fn, ...args) => {
 };
 const simpan = v => { try { v ? localStorage.setItem('sesi', JSON.stringify(v)) : localStorage.removeItem('sesi'); } catch (e) {} };
 function masuk(t, nama) {
-  T = t;
+  T = String(t || '').trim();
   $('#who').innerHTML = `👤 ${esc(nama)}<br><button onclick="if(confirm('Keluar dari akun?'))keluar()">Keluar</button>`;
 }
 function keluar() { simpan(); T = null; $('#who').innerHTML = ''; viewLogin(); }
 async function task(f) {
   if (busy) return; busy = true; say('Memproses, tunggu…', true);
-  try { say(''); say('Memproses, tunggu…', true); await f(); say(''); }
+  try { await f(); say(''); }
   catch (e) { say(e.message); }
   busy = false;
 }
@@ -381,7 +381,7 @@ addEventListener('beforeunload', e => { if (Object.values(Q).flat().some(p => !p
 (function mulai() {
   let s;
   try { s = JSON.parse(localStorage.getItem('sesi')); } catch (e) {}
-  if (!s) return viewLogin();
+  if (!s || !s.t) return viewLogin();
   masuk(s.t, s.nama);
   show('<p>Memuat…</p><button class="alt" onclick="keluar()">Login ulang</button>');
   task(async () => viewGudang(await run('getGudang', T)));
