@@ -72,7 +72,7 @@ const cache = {}, Q = {}, SRC = {}, PDF = {}, gone = new Set();
 const $ = s => document.querySelector(s), $$ = (s,e=document) => [...e.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
 const show = h => { view = ''; $('#app').innerHTML = h; scrollTo(0,0); };
-const API = 'https://script.google.com/macros/s/AKfycbzs_P82AK-dL48IqrkyG3ldPVE5ZvznZ9XyOW32uRmt4Iezu20aExnAWNnYYe28veRkqw/exec';
+const API = 'https://script.google.com/macros/s/AKfycbyMWmXxVtPgnJ9vV1g8UvcQOaLwQywv84BnE4UlseGVYla7CjEcVxEGdGShX94lEE2WCw/exec';
 function say(m, stay) {
   const e = $('#msg');
   if (!m) { e.style.display = 'none'; e.textContent = ''; return; }
